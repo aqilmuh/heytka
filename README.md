@@ -1,12 +1,13 @@
 # heytka
 
-#### Video Demo: <https://youtu.be/S7fnXG3_IC4>
+#### [Video Demo](https://youtu.be/S7fnXG3_IC4)
+#### Try the demo here: [heytka](https://heytka.vercel.app)
 
 ## Description
 
 heytka is a web app for Indonesian SMP students to practice for the TKA (Tes Kemampuan Akademik) under conditions that feel like a real computer-based exam. A student creates an account, picks a subject, and gets up to 30 randomly chosen questions with a 75-minute timer. After submitting, they see their score, the correct answers, and an explanation for every question. Over time, the app shows which topics are weakest, so the next study session has a clear starting point.
 
-I built it with Python, Flask, SQLite, Jinja templates, and plain JavaScript and CSS. The interface is in English, while the questions are in Indonesian. The question bank currently holds 114 Matematika and 210 Bahasa Indonesia questions.
+I built it with Python, Flask, PostgreSQL (Supabase), Jinja templates, and plain JavaScript and CSS, and deployed it on Vercel. The interface is in English, while the questions are in Indonesian. The question bank holds 114 Matematika and 210 Bahasa Indonesia questions.
 
 ## What it does
 
@@ -18,9 +19,9 @@ The dashboard shows the latest score, the number of completed tests, recent acti
 
 `app.py` is the heart of the project. It handles registration, login and logout, starts and resumes tests, saves and grades answers, manages pausing, and prepares the statistics and radar chart coordinates. Every query for an attempt checks that it belongs to the logged-in user.
 
-`schema.sql` defines the tables for users, questions, answer options, shared reading passages (`stimuli`), attempts, the questions in each attempt, and the student's answers.
+`schema_postgres.sql` defines the tables for users, questions, answer options, shared reading passages (`stimuli`), attempts, the questions in each attempt, and the student's answers.
 
-`seed.py` loads questions from a `questions.json` file into the database. It checks that each question has a valid number of correct options and skips questions that already exist. `tka.db` is the database the app uses, and `requirements.txt` lists the Python packages.
+`seed.py` loads questions from a `questions.json` file into the database. It checks that each question has a valid number of correct options and skips questions that already exist.
 
 In `templates/`:
 
@@ -31,13 +32,13 @@ In `templates/`:
 - `paused.html`, `review.html`, and `404.html` cover a paused test, the answer review, and missing pages.
 - `mascot.html` and `icons.html` are small reusable macros for the capybara mascot and the SVG icons.
 
-In `static/`:
+In `public/static/`:
 
 - `test.js` runs the exam: navigation, timer, autosave, flags, cross-outs, highlights, and the confirmation dialogs.
 - `motion.js` handles loading spinners, password visibility, local dates, and the password rule.
 - `tokens.css` holds the colors and corner radii used everywhere.
 - `style.css`, `test.css`, and `motion.css` style the main pages, the exam screen, and the small animations.
-- `images/` holds the logo, favicon, subject art, and mascot poses.
+- `images/` holds the logo, favicon, subject art, and mascot images.
 
 ## Design choices
 
@@ -47,14 +48,17 @@ In `static/`:
 
 **Saving in two places.** Answers go to the server, and the browser also keeps a local copy with flags, cross-outs, and highlights. If the connection drops, the app warns the student and retries.
 
-**One transaction for saving answers.** I use the CS50 library for most queries, but `save_answers` uses Python's `sqlite3` directly. The delete and insert must succeed together, and CS50 9.5.0 stayed in transaction mode after committing, which eventually made requests hang.
+**One transaction for saving answers.** I use the CS50 library for most queries, but use psycopg2 directly where several writes must succeed together or I need a new row's ID. Through Supabase's transaction pooler, CS50 could return the wrong ID.
 
 **A hand-drawn radar chart.** The chart is plain SVG built from coordinates calculated in Python, so it needs no charting library. It appears once a subject has results for at least three topics.
 
 ## Running it
 
-```
+Create a .env file with DATABASE_URL and SECRET_KEY. Run schema_postgres.sql in Supabase, then:
+
+``` bash
 pip install -r requirements.txt
+python seed.py
 flask run
 ```
 
