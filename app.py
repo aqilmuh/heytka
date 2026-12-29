@@ -103,6 +103,8 @@ def not_found(error):
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
+    if session.get("user_id"):  # already logged in
+        return redirect("/")
     if request.method == "POST":
         username = request.form.get("username", "").strip().lower()
         password = request.form.get("password", "")
@@ -127,6 +129,8 @@ def register():
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
+    if session.get("user_id"):  # already logged in
+        return redirect("/")
     if request.method == "POST":
         rows = db.execute("SELECT * FROM users WHERE username = ?",
                           request.form.get("username", "").strip().lower())
