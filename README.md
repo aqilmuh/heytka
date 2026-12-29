@@ -1,4 +1,4 @@
-# heytka
+![heytka banner](public/static/images/banner.png)
 
 #### [Video Demo](https://youtu.be/S7fnXG3_IC4)
 #### Try the demo here: [heytka](https://heytka.vercel.app)
