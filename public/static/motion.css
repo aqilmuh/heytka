@@ -1,0 +1,39 @@
+/* Shared micro-interactions for all pages. Drafted with AI assistance (Claude). Colours are in tokens.css. */
+/* Timing values */
+:root { --press: .96; --fast: 160ms; --spring: cubic-bezier(.3, 1.5, .6, 1); }
+
+/* Hover and press feedback */
+button, .button, nav a, .choice, fieldset label { transition: transform var(--fast) var(--spring), box-shadow var(--fast), background-color var(--fast); }
+button, .button { min-height: 44px; position: relative; overflow: hidden; }
+button:not(:disabled):hover, .button:hover { transform: translateY(-2px); box-shadow: 0 6px 16px var(--primary-fade); }
+button:not(:disabled):active, .button:active, nav a:active, .choice:active, fieldset label:active { transform: scale(var(--press)); }
+.choice:hover, nav a:hover { background-color: var(--light-fade); }
+
+/* Keyboard focus ring */
+:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+
+/* One-time shine across main buttons */
+.sweep::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 40%, #fff6 50%, transparent 60%); transform: translateX(-100%); animation: sweep 5s infinite; pointer-events: none; }
+@keyframes sweep { 80% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+
+/* Loading spinner */
+.loading { pointer-events: none; color: transparent !important; }
+.loading::before { content: ""; position: absolute; top: calc(50% - 9px); left: calc(50% - 9px); width: 18px; height: 18px; border: 3px solid var(--primary); border-right-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Links */
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+a:not(.button), summary { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+
+/* Button variants */
+.button { display: inline-flex; align-items: center; }
+button.outline, .button.outline { background: var(--surface); color: var(--primary); border: 1px solid var(--primary); }
+.sweep::after { animation: sweep 1.2s 1; }
+button:disabled { opacity: .55; cursor: default; }
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+    .sweep::after { display: none; }
+    button:hover, button:active, .button:hover, .button:active { transform: none !important; }
+}

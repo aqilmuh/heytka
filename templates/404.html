@@ -1,0 +1,23 @@
+{% extends "layout.html" %}
+{% block title %}Page not found{% endblock %}
+{% block main %}
+<div class="card not-found">
+    {# Graphic slot: add static/images/404.svg, 404.png or 404.webp (4:3 works best) #}
+    {% set art = '404.svg' if has_image('404.svg') else '404.png' if has_image('404.png') else '404.webp' if has_image('404.webp') %}
+    {% if art %}
+        <div class="graphic-slot"><img src="{{ url_for('static', filename='images/' ~ art) }}" alt=""></div>
+    {% else %}
+        <div class="graphic-slot is-empty" aria-hidden="true">404</div>
+    {% endif %}
+    <h1>Page not found</h1>
+    <p>The address may be wrong, or the page has moved.</p>
+    <div class="actions-row">
+    {% if session.user_id %}
+        <a class="button" href="/">Go to dashboard</a>
+        <a class="button outline" href="/tests">Practice tests</a>
+    {% else %}
+        <a class="button" href="/login">Go to log in</a>
+    {% endif %}
+    </div>
+</div>
+{% endblock %}

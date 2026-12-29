@@ -1,0 +1,104 @@
+{% from "icons.html" import icon %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>heytka: Simulasi Ujian TKA</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='test.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='motion.css') }}">
+</head>
+<body>
+<form id="test" method="post" data-key="{{ request.path }} {{ started }}" data-remaining="{{ remaining }}">
+    <header>
+        <button type="button" id="exit" class="plain">Exit</button>
+        <div class="center"><strong id="timer"></strong> <button type="button" id="hide" class="pill">Hide</button></div>
+        <div class="tools">
+        <details>
+            <summary>Help</summary>
+            <div>Answer each question. For true/false questions, answer every statement.
+            Use the S button to cross out a choice. To highlight, select text in the question,
+            then press Annotate. Tap a highlight to remove it.</div>
+        </details>
+        <button type="button" id="annotate" class="plain" aria-label="Annotate">✎<span class="label">&nbsp;Annotate</span></button>
+        </div>
+    </header>
+    <p id="note" role="status"></p>
+
+    <main>
+    <h1 class="sr-only">{{ SUBJECTS[questions[0].subject] }} practice test</h1>
+    {% for q in questions %}
+        <section class="question" data-type="{{ q.type }}" hidden>
+            <div class="passage">
+                <figure>{% if question_image(q.id) %}<img src="{{ url_for('static', filename=question_image(q.id)) }}" alt="Image for question {{ loop.index }}">{% endif %}</figure>
+                <div class="text" lang="id">{% if q.stimulus %}{{ q.stimulus }}
+
+{% endif %}{{ q.body }}</div>
+            </div>
+            <div class="answers">
+                <div class="bar">
+                    <span class="num">{{ loop.index }}</span> <span class="subject">{{ SUBJECTS[q.subject] }}</span>
+                    <button type="button" class="plain flag" aria-pressed="false">⚑ Mark for review</button>
+                </div>
+                <p>{% if q.type == "single" %}Choose one answer.
+                   {% elif q.type == "multiple" %}Choose all correct answers.
+                   {% else %}Mark each statement as Benar or Salah.{% endif %}</p>
+                {% for o in q.options %}
+                    {% if q.type == "category" %}
+                        <fieldset>
+                            <legend lang="id">{{ o.body }}</legend>
+                            <label><input type="radio" name="o{{ o.id }}" value="1" {{ 'checked' if o.selected == 1 }}> <span lang="id">Benar</span></label>
+                            <label><input type="radio" name="o{{ o.id }}" value="0" {{ 'checked' if o.selected == 0 }}> <span lang="id">Salah</span></label>
+                        </fieldset>
+                    {% else %}
+                        <div class="row">
+                            <label class="choice">
+                                <input type="{{ 'radio' if q.type == 'single' else 'checkbox' }}"
+                                       name="q{{ q.id }}" value="{{ o.id }}" {{ 'checked' if o.selected }}>
+                                <span lang="id">{{ "ABCDEFGH"[loop.index0] }}: {{ o.body }}</span>
+                            </label>
+                            <button type="button" class="plain strike" title="Cross out this choice" aria-label="Cross out this choice" aria-pressed="false"><s>S</s></button>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </section>
+    {% endfor %}
+    </main>
+
+    <footer>
+        <button type="button" id="menu" class="dark"></button>
+        <div class="nav">
+            <button type="button" id="back" class="blue">Back</button>
+            <button type="button" id="next" class="blue">Next</button>
+        </div>
+    </footer>
+
+    <dialog id="map">
+        <h2>Questions</h2>
+        <ul class="legend"><li><i class="current"></i>Current</li><li><i class="answered"></i>Answered</li><li><i></i>Unanswered</li><li>⚑ Flagged</li></ul>
+        <div id="grid"></div>
+        <div class="actions"><button type="button" class="pill close">Close</button></div>
+    </dialog>
+
+    <dialog id="leave">
+        <h2>Leave the test?</h2>
+        <p>Your timer stops until you resume. <span id="saved"></span></p>
+        <div class="actions">
+            <button type="button" class="pill close">Keep working</button>
+            <button type="button" id="pause" class="blue">Leave test</button>
+        </div>
+    </dialog>
+
+    <dialog id="confirm">
+        <h2>Submit your test?</h2>
+        <p id="summary"></p>
+        <div class="actions"><button type="button" class="pill close">Keep working</button>
+        <button type="button" id="send" class="blue">Submit</button></div>
+    </dialog>
+</form>
+<script src="{{ url_for('static', filename='test.js') }}"></script>
+</body>
+</html>

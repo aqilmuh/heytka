@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>heytka: {% block title %}{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='motion.css') }}">
+    <script src="{{ url_for('static', filename='motion.js') }}" defer></script>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+{% if session.user_id %}
+<nav>
+    <span class="brand"><img src="{{ url_for('static', filename='images/logo.png') }}" alt="" class="logo"> heytka</span>
+    <div class="tabs">
+    {% for url, label in [("/", "Dashboard"), ("/tests", "Practice tests"), ("/performance", "Performance")] %}
+        <a href="{{ url }}" {% if request.path == url %}class="active" aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+    </div>
+    <form action="/logout" method="post"><button class="outline">Log out</button></form>
+</nav>
+{% endif %}
+<main>
+    {% block flash %}{% for message in get_flashed_messages() %}<p class="card soft" role="alert">{{ message }}</p>{% endfor %}{% endblock %}
+    {% block main %}{% endblock %}
+</main>
+</body>
+</html>

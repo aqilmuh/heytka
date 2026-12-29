@@ -1,0 +1,6 @@
+{# Shows static/images/monday-<pose>.webp once you add it #}
+{% macro mascot(pose) %}
+{% if has_image('monday-' ~ pose ~ '.webp') %}
+<span class="mascot-slot"><img src="{{ url_for('static', filename='images/monday-' ~ pose ~ '.webp') }}" alt=""></span>
+{% endif %}
+{% endmacro %}

@@ -1,0 +1,11 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+/* The one place for colours and corner radii. Loaded by every page. */
+:root {
+    --primary: #2860C5; --primary-fade: #2860C540; --accent: #FFC43D;
+    --light: #DCE8FF; --light-fade: #DCE8FF80; --text: #303B60; --muted: #5A658A;
+    --bg: #F7F9FF; --surface: #FFFFFF; --border: #7A86A8; --rule: #B9C6E4;
+    --success: #1E7B45; --success-bg: #E9F6EE; --danger: #B00020; --danger-bg: #FDECEF; --warning-bg: #FFF3CF;
+    --radius-s: 8px;       /* inputs, nav links, answer rows, images */
+    --radius-m: 14px;      /* cards, dialogs, popovers, choices */
+    --radius-full: 999px;  /* buttons */
+}

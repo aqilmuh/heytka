@@ -1,0 +1,12 @@
+{% extends "layout.html" %}
+{% block title %}Test paused{% endblock %}
+{% block main %}
+<div class="card soft">
+    <h1>Test paused</h1>
+    <p>Time left: {{ '%d:%02d'|format(remaining // 60, remaining % 60) }}. Your answers are saved.</p>
+    <form action="/test/{{ attempt_id }}/resume" method="post">
+        <button>Resume test</button>
+    </form>
+    <p><a href="/">Back to dashboard</a></p>
+</div>
+{% endblock %}

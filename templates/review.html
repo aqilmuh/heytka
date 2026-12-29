@@ -1,0 +1,33 @@
+{% extends "layout.html" %}
+{% block title %}{{ SUBJECTS[questions[0].subject] }} Practice Score{% endblock %}
+{% block main %}
+<h1>{{ SUBJECTS[questions[0].subject] }} practice score: {{ '%g'|format(attempt.score) }} / 100</h1>
+<div class="card soft">
+    <h2>{{ questions|selectattr("result")|list|length }} of {{ questions|length }} correct</h2>
+    {% for topic, items in questions|groupby("topic") %}<p>{{ topic|topic }}: {{ items|selectattr("result")|list|length }} of {{ items|length }}</p>{% endfor %}
+    <label class="filter"><input type="checkbox" id="wrong"> Show wrong answers only</label>
+    <a class="button" href="/">Back to dashboard</a>
+</div>
+{% for q in questions %}
+<div class="card {{ 'right' if q.result }}">
+    <p class="verdict {{ 'good' if q.result else 'bad' }}"><b>{{ "✓ Correct" if q.result else "✗ Not quite" }}</b></p>
+    {% if q.stimulus %}<p lang="id" style="white-space: pre-wrap">{{ q.stimulus }}</p>{% endif %}
+    {% if question_image(q.id) %}<img class="question-figure" src="{{ url_for('static', filename=question_image(q.id)) }}" alt="Image for question {{ loop.index }}">{% endif %}
+    <p lang="id"><b>{{ loop.index }}. {{ q.body }}</b></p>
+    <ul class="options">
+    {% for o in q.options %}
+        <li class="{% if q.type == 'category' %}{{ 'good' if o.selected == o.is_correct else 'bad' }}{% elif o.is_correct %}good{% elif o.selected %}bad{% endif %}"><span lang="id">{{ o.body }}</span><br><small>
+        {% if q.type == "category" %}
+            Answer: <b lang="id">{{ "Benar" if o.is_correct else "Salah" }}</b> ·
+            {% if o.selected is none %}You did not answer{% else %}{{ "✓" if o.selected == o.is_correct else "✗" }} You: <b lang="id">{{ "Benar" if o.selected else "Salah" }}</b>{% endif %}
+        {% else %}
+            {% if o.is_correct %}<b>✓ Correct answer</b>{% endif %}
+            {% if o.selected %}<b>{{ "· your choice" if o.is_correct else "✗ Your choice" }}</b>{% endif %}
+        {% endif %}
+        </small></li>
+    {% endfor %}
+    </ul>
+    <p class="card soft" lang="id">{{ q.explanation }}</p>
+</div>
+{% endfor %}
+{% endblock %}

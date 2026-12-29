@@ -1,0 +1,51 @@
+{% extends "layout.html" %}
+{% from "icons.html" import icon %}
+
+{% block title %}Performance{% endblock %}
+
+{% block main %}
+    <h1>Performance</h1>
+    <div class="card">
+        <h2>Accuracy by topic</h2>
+        <div class="charts">
+        {% for c in charts %}
+            <section>
+                <h3>{{ c.name }}</h3>
+                {% if c.radar %}
+                <svg class="radar" viewBox="0 0 350 290" role="img" aria-label="{{ c.name }} accuracy: {% for t in c.topics %}{{ t.topic|topic }} {{ t.percent|int }}%{{ ', ' if not loop.last }}{% endfor %}">
+                    {% for ring in c.radar.rings %}<polygon class="ring" points="{{ ring }}"/>{% endfor %}
+                    {% for a in c.radar.axes %}<line class="ring" x1="175" y1="135" x2="{{ a.end[0] }}" y2="{{ a.end[1] }}"/>{% endfor %}
+                    <polygon class="shape" points="{{ c.radar.shape }}"/>
+                    {% for x, y in c.radar.dots %}<circle cx="{{ x }}" cy="{{ y }}" r="4"/>{% endfor %}
+                    {% for a in c.radar.axes %}<text x="{{ a.x }}" y="{{ a.y }}" text-anchor="{{ a.anchor }}">{% for line in a.lines %}<tspan x="{{ a.x }}" dy="{{ 0 if loop.first else 15 }}">{{ line }}</tspan>{% endfor %}</text>{% endfor %}
+                </svg>
+                {% elif c.topics %}
+                    {% for t in c.topics %}<p>{{ t.topic|topic }}: {{ t.percent|int }}%</p>{% endfor %}
+                {% else %}
+                    <div class="empty">
+                    {% if c.available %}<p>Finish a {{ c.name }} test to see this chart.</p><a class="button outline" href="/tests">Go to practice tests</a>
+                    {% else %}<p>{{ c.name }} questions are coming soon.</p>{% endif %}
+                    </div>
+                {% endif %}
+            </section>
+        {% endfor %}
+        </div>
+    </div>
+    <div class="card">
+        <h2>Test history</h2>
+        {% if attempts %}
+        <table class="history">
+            <thead><tr><th scope="col">Subject</th><th scope="col">Date</th><th scope="col">Score</th><th scope="col">Action</th></tr></thead>
+            <tbody>
+            {% for a in attempts %}
+                <tr><td data-label="Subject">{{ SUBJECTS[a.subject] }}</td>
+                    <td data-label="Date"><time data-time datetime="{{ a.started_at.replace(' ', 'T') }}Z">{{ a.started_at[:16] }}</time></td>
+                    <td data-label="Score">{{ '%g / 100'|format(a.score) if a.submitted_at else "In progress" }}</td>
+                    <td>{% if a.submitted_at %}<a class="button outline" href="/review/{{ a.id }}">{{ icon("view") }} Review answers</a>
+                        {% else %}<a class="button" href="/test/{{ a.id }}">{{ icon("play") }} Resume test</a>{% endif %}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}<div class="empty"><p>No tests yet.</p><a class="button outline" href="/tests">Go to practice tests</a></div>{% endif %}
+    </div>
+{% endblock %}

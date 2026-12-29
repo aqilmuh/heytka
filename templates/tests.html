@@ -1,0 +1,24 @@
+{% extends "layout.html" %}
+
+{% block title %}Practice tests{% endblock %}
+
+{% block main %}
+<h1>Practice tests</h1>
+<div class="grid">
+{% for key, name in SUBJECTS.items() %}
+    <form class="card subject-card" action="/start" method="post">
+        <div>
+            <h2>{{ name }}</h2>
+            {% if key == "matematika" %}<p lang="id">Mengukur penguasaan konsep, prosedur, dan pemecahan masalah.</p>
+            {% elif key == "bahasa-indonesia" %}<p lang="id">Mengukur pemahaman teks dan kemampuan berpikir kritis.</p>
+            {% endif %}
+            {% if key in available %}<button name="subject" value="{{ key }}">{{ "Resume test" if key in unfinished else "Start test" }}</button>
+            {% else %}<button type="button" disabled>Coming soon</button>{% endif %}
+        </div>
+        {% if has_image('subject-' ~ key ~ '.webp') %}
+            <img src="{{ url_for('static', filename='images/subject-' ~ key ~ '.webp') }}" alt="">
+        {% endif %}
+    </form>
+{% endfor %}
+</div>
+{% endblock %}

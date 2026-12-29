@@ -1,0 +1,31 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% from "mascot.html" import mascot %}
+{% from "icons.html" import icon %}
+{% block body_class %}auth{% endblock %}
+{% block flash %}{% endblock %}
+{% block main %}
+<aside>
+    <span class="brand">heytka</span>
+    {{ mascot("celebrating") }}
+</aside>
+<section>
+    <h1>{{ "Welcome back." if title == "Log in" else "Create your account" }}</h1>
+    <p class="intro">{{ "Log in to pick up where you left off." if title == "Log in" else "Practice. Improve. Ace the TKA!" }}</p>
+    {% for message in get_flashed_messages() %}<p class="error" role="alert">{{ message }}</p>{% endfor %}
+    <form method="post">
+        <div class="field"><label for="username">Username</label>
+        <input id="username" name="username" value="{{ request.form.get('username', '') }}" autofocus autocomplete="off" autocapitalize="none" spellcheck="false" required></div>
+        <div class="field"><label for="password">Password</label>
+        <div class="password">
+            <input id="password" name="password" type="password" required autocomplete="off"{% if title == "Register" %}minlength="8"{% endif %}>
+            <button type="button" class="reveal" aria-label="Show password" aria-pressed="false">{{ icon("view") }}{{ icon("view_off") }}</button>
+        </div></div>
+        {% if title == "Register" %}<p id="rule">○ At least 8 characters</p>{% endif %}
+        <button class="wide sweep">{{ "Log in" if title == "Log in" else "Create account" }} →</button>
+    </form>
+    <p>{% if title == "Log in" %}New to heytka? <a href="/register">Create an account</a>{% else %}Have an account? <a href="/login">Log in</a>{% endif %}</p>
+</section>
+{% endblock %}

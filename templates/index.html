@@ -1,0 +1,44 @@
+{% extends "layout.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% from "mascot.html" import mascot %}
+{% block main %}
+<h1>Good to see you, {{ session.username }}.</h1>
+<div class="card soft hero"><div>
+        <h2>Ready for a practice test?</h2>
+        <p>Choose a subject to get started.</p>
+        <a class="button sweep" href="/tests">Choose a subject</a>
+
+</div>{{ mascot("practicing") }}
+</div>
+
+<div class="grid">
+    <div class="card">Latest score {% if done %}<div class="score-line"><span class="big">{{ '%g'|format(done[0].score) }}</span><span>/&nbsp;100</span></div>{% else %}<p>No score yet. Finish a test to see it.</p>{% endif %}</div>
+    <div class="card">Completed tests <span class="big">{{ done|length }}</span></div>
+</div>
+<div class="grid">
+    <div class="card">
+        <h2>Recent activity</h2>
+        {% if attempts %}
+        <table class="recent">{% for a in attempts %}
+            <tr><td><b>{{ SUBJECTS[a.subject] }}</b><br><small><time datetime="{{ a.started_at.replace(' ', 'T') }}Z">{{ a.started_at[:10] }}</time>, {{ 'score %g / 100'|format(a.score) if a.submitted_at else "in progress" }}</small></td>
+                <td>{% if a.submitted_at %}<a class="button outline" href="/review/{{ a.id }}">Review answers</a>{% else %}<a class="button" href="/test/{{ a.id }}">Resume test</a>{% endif %}</td></tr>
+        {% endfor %}</table>
+        {% else %}<div class="empty">{{ mascot("studying") }}<p>No tests yet.</p></div>{% endif %}
+    </div>
+    {% if topics %}
+    <div class="card soft priority">
+    <div>
+        <span>Next study priority</span>
+        <span class="big">{{ topics[0].topic|topic }}</span>
+        <span>{{ topics[0].percent|int }}% correct so far.</span>
+        <form action="/start" method="post">
+            <button name="subject" value="{{ topics[0].subject }}">Practice now</button>
+        </form>
+    </div>
+    {{ mascot("studying") }}
+</div>
+    {% endif %}
+</div>
+{% endblock %}
