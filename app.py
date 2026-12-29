@@ -71,7 +71,13 @@ def get_questions(attempt_id):
     return questions
 
 
-app.jinja_env.globals["has_image"] = lambda name: os.path.exists(os.path.join(app.static_folder, "images", name))
+IMAGES = {
+    "404.webp",
+    "monday-celebrating.webp", "monday-encouraging.webp",
+    "monday-practicing.webp", "monday-studying.webp",
+    "subject-bahasa-indonesia.webp", "subject-matematika.webp",
+}
+app.jinja_env.globals["has_image"] = lambda name: name in IMAGES
 
 
 def question_image(question_id):
